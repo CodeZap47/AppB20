@@ -1060,6 +1060,15 @@ export const GuideAiTranscription = __t.object("GuideAiTranscription", {
 });
 export type GuideAiTranscription = __Infer<typeof GuideAiTranscription>;
 
+export const GuideMaterialSelection = __t.object("GuideMaterialSelection", {
+  id: __t.string(),
+  actor: __t.identity(),
+  revision: __t.u32(),
+  json: __t.string(),
+  updatedAt: __t.timestamp(),
+});
+export type GuideMaterialSelection = __Infer<typeof GuideMaterialSelection>;
+
 export const GuideReview = __t.object("GuideReview", {
   id: __t.u64(),
   guideId: __t.u64(),

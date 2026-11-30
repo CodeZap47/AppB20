@@ -29,8 +29,7 @@ export async function runSmoke(options: { address: string; database: string; tok
   const close = () => { for (const c of connections) c.disconnect(); connections.clear(); };
   try {
     let owner = await connect(options.tokens[0]!);
-    await owner.reducers.setAuthConfig({ issuer: 'https://auth.spacetimedb.com/oidc', audiences: ['b20-local-smoke'] });
-    await owner.reducers.setSupabaseAuth({ issuer: 'https://tgtvvbqlmlljuufrutbk.supabase.co/auth/v1', audiences: ['authenticated'], enabled: true });
+    await owner.reducers.setAuthConfig({ issuer: 'https://pypdkigeywdughdhxlcm.supabase.co/auth/v1', audiences: ['b20-local-smoke', 'authenticated'] });
     const first = await create(owner);
     assert.equal(first.result.maxUses, null); assert.equal(first.result.expiresAt - first.result.createdAt, 7 * 86_400_000);
     const retry = JSON.parse(await owner.procedures.invitationLinkCreate(payload({ ...first.input, ciphertext: 'different-retry-ciphertext' })));

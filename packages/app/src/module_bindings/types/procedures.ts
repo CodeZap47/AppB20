@@ -43,6 +43,7 @@ import * as GetResourceUploadStatusProcedure from "../get_resource_upload_status
 import * as GetTrashClockProcedure from "../get_trash_clock_procedure";
 import * as GetVisualSceneProcedure from "../get_visual_scene_procedure";
 import * as GuideAiProcedure from "../guide_ai_procedure";
+import * as GuideMaterialsProcedure from "../guide_materials_procedure";
 import * as HelpMutateProcedure from "../help_mutate_procedure";
 import * as HelpReadHistoryProcedure from "../help_read_history_procedure";
 import * as InvitationEmailsClaimProcedure from "../invitation_emails_claim_procedure";
@@ -147,6 +148,8 @@ export type GetVisualSceneArgs = __Infer<typeof GetVisualSceneProcedure.params>;
 export type GetVisualSceneResult = __Infer<typeof GetVisualSceneProcedure.returnType>;
 export type GuideAiArgs = __Infer<typeof GuideAiProcedure.params>;
 export type GuideAiResult = __Infer<typeof GuideAiProcedure.returnType>;
+export type GuideMaterialsArgs = __Infer<typeof GuideMaterialsProcedure.params>;
+export type GuideMaterialsResult = __Infer<typeof GuideMaterialsProcedure.returnType>;
 export type HelpMutateArgs = __Infer<typeof HelpMutateProcedure.params>;
 export type HelpMutateResult = __Infer<typeof HelpMutateProcedure.returnType>;
 export type HelpReadHistoryArgs = __Infer<typeof HelpReadHistoryProcedure.params>;

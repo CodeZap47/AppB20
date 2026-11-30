@@ -283,6 +283,7 @@ import * as GetResourceUploadStatusProcedure from "./get_resource_upload_status_
 import * as GetTrashClockProcedure from "./get_trash_clock_procedure";
 import * as GetVisualSceneProcedure from "./get_visual_scene_procedure";
 import * as GuideAiProcedure from "./guide_ai_procedure";
+import * as GuideMaterialsProcedure from "./guide_materials_procedure";
 import * as HelpMutateProcedure from "./help_mutate_procedure";
 import * as HelpReadHistoryProcedure from "./help_read_history_procedure";
 import * as InvitationEmailsClaimProcedure from "./invitation_emails_claim_procedure";
@@ -1630,6 +1631,7 @@ const proceduresSchema = __procedures(
   __procedureSchema("get_trash_clock", GetTrashClockProcedure.params, GetTrashClockProcedure.returnType),
   __procedureSchema("get_visual_scene", GetVisualSceneProcedure.params, GetVisualSceneProcedure.returnType),
   __procedureSchema("guide_ai", GuideAiProcedure.params, GuideAiProcedure.returnType),
+  __procedureSchema("guide_materials", GuideMaterialsProcedure.params, GuideMaterialsProcedure.returnType),
   __procedureSchema("help_mutate", HelpMutateProcedure.params, HelpMutateProcedure.returnType),
   __procedureSchema("help_read_history", HelpReadHistoryProcedure.params, HelpReadHistoryProcedure.returnType),
   __procedureSchema("invitation_emails_claim", InvitationEmailsClaimProcedure.params, InvitationEmailsClaimProcedure.returnType),
