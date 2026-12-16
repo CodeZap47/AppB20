@@ -1,4 +1,4 @@
-import { Link, Outlet, useLocation, useMatches } from 'react-router';
+import { Link, Outlet, useLocation, useMatches, useNavigation } from 'react-router';
 import { useLayoutEffect } from 'react';
 import { SidebarNavigationSlim } from '@b20-ui/components/application/app-navigation/sidebar-navigation/sidebar-slim';
 import { Tooltip } from '@b20-ui/components/base/tooltip/tooltip';
@@ -10,6 +10,7 @@ import { buildNavigation, resolveActiveUrl } from './navigation';
 import { useDataSource, useSnapshot } from '../data/DataContext';
 import { isDemoSource } from '../data/demoSource';
 import { WelcomeTour } from './WelcomeTour';
+import { RouteProgress } from './RouteProgress';
 
 const NAVIGATION = buildNavigation();
 
@@ -25,6 +26,8 @@ export function Layout() {
   const compact = platform === 'extension-panel';
   // Una ruta con `handle: { fill: true }` (el chat) usa todo el alto en vez de alargar la página.
   const fill = useMatches().some((m) => (m.handle as { fill?: boolean } | undefined)?.fill);
+  // Mientras llega el módulo de la siguiente pantalla, la anterior sigue visible.
+  const loadingRoute = useNavigation().state === 'loading';
   useLayoutEffect(() => {
     // New screens begin at their heading; chat retains its own conversation scroll.
     const scrolling = document.scrollingElement;
@@ -56,7 +59,8 @@ export function Layout() {
           )}
         />
       </div>
-      <main className="content">
+      <main className="content" aria-busy={loadingRoute || undefined}>
+        {loadingRoute && <RouteProgress />}
         <DemoBanner />
         <div className="route-surface" data-enter={fill ? undefined : location.pathname} key={fill ? 'chat' : location.pathname}><Outlet /></div>
       </main>

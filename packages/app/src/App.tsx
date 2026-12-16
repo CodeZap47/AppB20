@@ -1,45 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ComponentType } from 'react';
 import { createHashRouter, RouterProvider, type RouteObject } from 'react-router';
 import { displayNameError } from '@b20/core';
 import { ErrorPage } from './components/ErrorPage';
 import { Layout } from './components/Layout';
-import { HomePage } from './pages/HomePage';
-import { ModulePage } from './pages/ModulePage';
-import { SettingsPage } from './pages/SettingsPage';
-import { InstallPage } from './pages/InstallPage';
-import { DirectThread, GroupThread, ChannelThread, MessagesLayout, ThreadPlaceholder } from './pages/MessagesPage';
-import { RetiredContentPage } from './pages/RetiredContentPage';
-import { NotificationsPage } from './pages/NotificationsPage';
-import { ChallengesPage, ChallengeCreatePage, ChallengeDetailPage, CodeReviewsPage, CodeReviewCreatePage, CodeReviewDetailPage } from './pages/PracticePage';
-import { MuseumPage } from './pages/MuseumPage';
-import { OpportunitiesPage } from './pages/OpportunitiesPage';
-import { CommandsPage, StickersPage } from './pages/ChatToolsPage';
-import {
-  AssignmentFormPage,
-  AssignmentPage,
-  AssignmentsPage,
-  SubmitWorkPage,
-} from './pages/WorksPage';
-import { ProfilePage, ProfilesPage } from './pages/ProfilesPage';
-import { BirthdaysPage } from './pages/BirthdaysPage';
-import { GuideCompendiumPage, GuideFormPage, GuidePage, GuidesPage } from './pages/GuidesPage';
-import { WhatsNewPage } from './pages/WhatsNewPage';
-import { ContributorPage, LeaderboardPage } from './pages/LeaderboardPage';
-import { PollFormPage, PollPage, PollsPage } from './pages/PollsPage';
-import { HelpPage, HelpFormPage, HelpPostPage, HelpContactsPage } from './pages/HelpPage';
-import { ActivitiesPage, ActivityFormPage, ActivityPage } from './pages/ActivitiesPage';
-import { NoteFormPage, NotePage, NotesPage } from './pages/NotesPage';
-import { AskQuestionPage, QuestionPage, QuestionsPage } from './pages/QuestionsPage';
-import { TeachingFormPage, TeachingPage, TeachingPracticePage } from './pages/TeachingPage';
-import { RoomFormPage, RoomPage, RoomsPage } from './pages/RoomsPage';
-import { AgentPage } from './pages/AgentPage';
-import { SignalsPage } from './pages/SignalsPage';
-import { VisualProjectsPage, VisualProjectFormPage, VisualProjectPage } from './pages/VisualProjectsPage';
-import { VisualScenePage } from './pages/VisualScenePage';
-import { SpacedPage, SpacedCollectionPage, SpacedCollectionFormPage, SpacedCardFormPage, SpacedSessionPage } from './pages/SpacedPage';
-import { PresentationsPage, PresentationFormPage, PresentationPracticePage, PresentationAttemptPage } from './pages/PresentationsPage';
-import { ExamsPage, ExamCreatePage } from './pages/ExamsPage';
-import { ExamPage, ExamAttemptPage } from './pages/ExamDetailPage';
+import { RouteProgress } from './components/RouteProgress';
 import { SpacetimeProvider } from './lib/spacetime';
 import { AuthProvider, useSession, useSessionStore } from './auth/AuthContext';
 import { SignInPage } from './auth/SignInPage';
@@ -54,7 +18,6 @@ import { DataProvider } from './data/DataContext';
 import type { DemoDataSource } from './data/demo';
 import type { Platform } from './platform';
 import { ThemeProvider } from './design/Theme';
-import { AssignmentCalendarPage, SubjectsPage } from './pages/AcademicHubPages';
 import { useSupabaseAuth } from './auth/SupabaseAuthProvider';
 import { CreatePasswordPage, PasskeySuggestionPage } from './auth/SupabaseSignInForm';
 import { capturePendingInvitation, clearPendingInvitation, preparePendingInvitation } from './auth/pendingInvitation';
@@ -66,6 +29,51 @@ capturePendingInvitation();
 function InvitationAlreadyJoined() {
   useEffect(() => { clearPendingInvitation(); }, []);
   return <section className="panel"><h1>Ya eres integrante del grupo</h1><p>Este enlace no cambia tu acceso actual.</p><a href="#/modulos">Entrar al grupo</a></section>;
+}
+
+/**
+ * Cada archivo de `pages/` es un chunk aparte: el router lo descarga al entrar en una de sus
+ * rutas, mantiene visible la pantalla anterior mientras llega y Layout muestra la carga.
+ * El router empieza a descargar la ruta inicial al crearse, en paralelo con la sesión.
+ */
+const pages = {
+  academicHub: () => import('./pages/AcademicHubPages'),
+  activities: () => import('./pages/ActivitiesPage'),
+  agent: () => import('./pages/AgentPage'),
+  birthdays: () => import('./pages/BirthdaysPage'),
+  chatTools: () => import('./pages/ChatToolsPage'),
+  examDetail: () => import('./pages/ExamDetailPage'),
+  exams: () => import('./pages/ExamsPage'),
+  guides: () => import('./pages/GuidesPage'),
+  help: () => import('./pages/HelpPage'),
+  home: () => import('./pages/HomePage'),
+  install: () => import('./pages/InstallPage'),
+  leaderboard: () => import('./pages/LeaderboardPage'),
+  messages: () => import('./pages/MessagesPage'),
+  module: () => import('./pages/ModulePage'),
+  museum: () => import('./pages/MuseumPage'),
+  notes: () => import('./pages/NotesPage'),
+  notifications: () => import('./pages/NotificationsPage'),
+  opportunities: () => import('./pages/OpportunitiesPage'),
+  polls: () => import('./pages/PollsPage'),
+  practice: () => import('./pages/PracticePage'),
+  presentations: () => import('./pages/PresentationsPage'),
+  profiles: () => import('./pages/ProfilesPage'),
+  questions: () => import('./pages/QuestionsPage'),
+  retiredContent: () => import('./pages/RetiredContentPage'),
+  rooms: () => import('./pages/RoomsPage'),
+  settings: () => import('./pages/SettingsPage'),
+  signals: () => import('./pages/SignalsPage'),
+  spaced: () => import('./pages/SpacedPage'),
+  teaching: () => import('./pages/TeachingPage'),
+  visualProjects: () => import('./pages/VisualProjectsPage'),
+  visualScene: () => import('./pages/VisualScenePage'),
+  whatsNew: () => import('./pages/WhatsNewPage'),
+  works: () => import('./pages/WorksPage'),
+};
+
+function screen<M>(load: () => Promise<M>, pick: (module: M) => ComponentType) {
+  return async () => ({ Component: pick(await load()) });
 }
 
 /**
@@ -82,108 +90,116 @@ export const routes: RouteObject[] = [
       {
         // Un fallo en una pantalla se muestra dentro del armazón, con el menú a la mano.
         errorElement: <ErrorPage />,
+        // Primera carga: el menú se ve mientras llega la pantalla inicial.
+        hydrateFallbackElement: <RouteProgress />,
         children: [
-          { index: true, element: <WhatsNewPage /> },
+          { index: true, lazy: screen(pages.whatsNew, (m) => m.WhatsNewPage) },
           { path: 'invitacion', element: <InvitationAlreadyJoined /> },
-          { path: 'm/inicio', element: <WhatsNewPage /> },
-          { path: 'modulos', element: <HomePage /> },
-          { path: 'm/calendario', element: <AssignmentCalendarPage /> },
-          { path: 'm/laboratorio-visual', element: <VisualProjectsPage /> },
-          { path: 'm/laboratorio-visual/nuevo', element: <VisualProjectFormPage /> },
-          { path: 'm/laboratorio-visual/:projectId/editar', element: <VisualProjectFormPage /> },
-          { path: 'm/laboratorio-visual/:projectId/escena', element: <VisualScenePage /> },
-          { path: 'm/laboratorio-visual/:projectId/escena/editar', element: <VisualScenePage editing /> },
-          { path: 'm/laboratorio-visual/:projectId', element: <VisualProjectPage /> },
-          { path: 'm/materias', element: <SubjectsPage /> },
-          { path: 'm/materias/:subjectId', element: <SubjectsPage /> },
+          { path: 'm/inicio', lazy: screen(pages.whatsNew, (m) => m.WhatsNewPage) },
+          { path: 'modulos', lazy: screen(pages.home, (m) => m.HomePage) },
+          { path: 'm/calendario', lazy: screen(pages.academicHub, (m) => m.AssignmentCalendarPage) },
+          { path: 'm/laboratorio-visual', lazy: screen(pages.visualProjects, (m) => m.VisualProjectsPage) },
+          { path: 'm/laboratorio-visual/nuevo', lazy: screen(pages.visualProjects, (m) => m.VisualProjectFormPage) },
+          { path: 'm/laboratorio-visual/:projectId/editar', lazy: screen(pages.visualProjects, (m) => m.VisualProjectFormPage) },
+          { path: 'm/laboratorio-visual/:projectId/escena', lazy: screen(pages.visualScene, (m) => m.VisualScenePage) },
+          {
+            path: 'm/laboratorio-visual/:projectId/escena/editar',
+            lazy: async () => {
+              const { VisualScenePage } = await pages.visualScene();
+              return { element: <VisualScenePage editing /> };
+            },
+          },
+          { path: 'm/laboratorio-visual/:projectId', lazy: screen(pages.visualProjects, (m) => m.VisualProjectPage) },
+          { path: 'm/materias', lazy: screen(pages.academicHub, (m) => m.SubjectsPage) },
+          { path: 'm/materias/:subjectId', lazy: screen(pages.academicHub, (m) => m.SubjectsPage) },
           {
             path: 'm/mensajes',
-            element: <MessagesLayout />,
+            lazy: screen(pages.messages, (m) => m.MessagesLayout),
             // `fill`: la pantalla ocupa todo el alto y se desplaza por dentro (ver Layout).
             handle: { fill: true },
             children: [
-              { index: true, element: <GroupThread /> },
-              { path: 'directos', element: <ThreadPlaceholder /> },
-              { path: 'directos/:conversationId', element: <DirectThread /> },
-              { path: 'canales/:channelId', element: <ChannelThread /> },
-              { path: 'stickers', element: <StickersPage /> },
-              { path: 'comandos', element: <CommandsPage /> },
+              { index: true, lazy: screen(pages.messages, (m) => m.GroupThread) },
+              { path: 'directos', lazy: screen(pages.messages, (m) => m.ThreadPlaceholder) },
+              { path: 'directos/:conversationId', lazy: screen(pages.messages, (m) => m.DirectThread) },
+              { path: 'canales/:channelId', lazy: screen(pages.messages, (m) => m.ChannelThread) },
+              { path: 'stickers', lazy: screen(pages.chatTools, (m) => m.StickersPage) },
+              { path: 'comandos', lazy: screen(pages.chatTools, (m) => m.CommandsPage) },
             ],
           },
-          { path: 'm/tareas', element: <AssignmentsPage /> },
-          { path: 'm/tareas/nueva', element: <AssignmentFormPage /> },
-          { path: 'm/tareas/:assignmentId', element: <AssignmentPage /> },
-          { path: 'm/tareas/:assignmentId/editar', element: <AssignmentFormPage /> },
-          { path: 'm/tareas/:assignmentId/subir', element: <SubmitWorkPage /> },
-          { path: 'm/perfiles', element: <ProfilesPage /> },
-          { path: 'm/retirados', element: <RetiredContentPage /> },
-          { path: 'm/avisos', element: <NotificationsPage /> },
-          { path: 'perfil/:memberId', element: <ProfilePage /> },
-          { path: 'm/cumpleanos', element: <BirthdaysPage /> },
-          { path: 'm/actividades', element: <ActivitiesPage /> },
-          { path: 'm/actividades/nueva', element: <ActivityFormPage /> },
-          { path: 'm/actividades/:activityId', element: <ActivityPage /> },
-          { path: 'm/actividades/:activityId/editar', element: <ActivityFormPage /> },
-          { path: 'm/notas', element: <NotesPage /> },
-          { path: 'm/notas/nueva', element: <NoteFormPage /> },
-          { path: 'm/notas/:noteId', element: <NotePage /> },
-          { path: 'm/notas/:noteId/editar', element: <NoteFormPage /> },
-          { path: 'm/preguntas', element: <QuestionsPage /> },
-          { path: 'm/preguntas/nueva', element: <AskQuestionPage /> },
-          { path: 'm/preguntas/:questionId', element: <QuestionPage /> },
-          { path: 'm/guias', element: <GuidesPage /> },
-          { path: 'm/guias/nueva', element: <GuideFormPage /> },
-          { path: 'm/guias/compendio', element: <GuideCompendiumPage /> },
-          { path: 'm/guias/:guideId', element: <GuidePage /> },
-          { path: 'm/guias/:guideId/editar', element: <GuideFormPage /> },
-          { path: 'm/aprende-ensenando', element: <TeachingPage /> },
-          { path: 'm/aprende-ensenando/nueva', element: <TeachingFormPage /> },
-          { path: 'm/aprende-ensenando/:practiceId', element: <TeachingPracticePage /> },
-          { path: 'm/salas', element: <RoomsPage /> },
-          { path: 'm/salas/nueva', element: <RoomFormPage /> },
-          { path: 'm/salas/:roomId', element: <RoomPage /> },
-          { path: 'm/salas/:roomId/editar', element: <RoomFormPage /> },
-          { path: 'm/agente', element: <AgentPage /> },
-          { path: 'm/senales', element: <SignalsPage /> },
-          { path: 'm/repaso', element: <SpacedPage /> },
-          { path: 'm/repaso/nueva', element: <SpacedCollectionFormPage /> },
-          { path: 'm/repaso/colecciones/:collectionId', element: <SpacedCollectionPage /> },
-          { path: 'm/repaso/colecciones/:collectionId/editar', element: <SpacedCollectionFormPage /> },
-          { path: 'm/repaso/tarjetas/nueva', element: <SpacedCardFormPage /> },
-          { path: 'm/repaso/tarjetas/:cardId/editar', element: <SpacedCardFormPage /> },
-          { path: 'm/repaso/sesion', element: <SpacedSessionPage /> },
-          { path: 'm/exposiciones', element: <PresentationsPage /> },
-          { path: 'm/exposiciones/nueva', element: <PresentationFormPage /> },
-          { path: 'm/exposiciones/:practiceId', element: <PresentationPracticePage /> },
-          { path: 'm/exposiciones/:practiceId/editar', element: <PresentationFormPage /> },
-          { path: 'm/exposiciones/:practiceId/intentos/:attemptId', element: <PresentationAttemptPage /> },
-          { path: 'm/examenes', element: <ExamsPage /> },
-          { path: 'm/examenes/nuevo', element: <ExamCreatePage /> },
-          { path: 'm/examenes/intentos/:attemptId', element: <ExamAttemptPage /> },
-          { path: 'm/examenes/:examId/regenerar', element: <ExamCreatePage /> },
-          { path: 'm/examenes/:examId', element: <ExamPage /> },
-          { path: 'm/leaderboard', element: <LeaderboardPage /> },
-          { path: 'm/leaderboard/:memberId', element: <ContributorPage /> },
-          { path: 'm/votaciones', element: <PollsPage /> },
-          { path: 'm/votaciones/nueva', element: <PollFormPage /> },
-          { path: 'm/votaciones/:pollId', element: <PollPage /> },
-          { path: 'm/votaciones/:pollId/editar', element: <PollFormPage /> },
-          { path: 'm/ayuda', element: <HelpPage /> },
-          { path: 'm/retos', element: <ChallengesPage /> },
-          { path: 'm/retos/nuevo', element: <ChallengeCreatePage /> },
-          { path: 'm/retos/:challengeId', element: <ChallengeDetailPage /> },
-          { path: 'm/revision-codigo', element: <CodeReviewsPage /> },
-          { path: 'm/revision-codigo/nueva', element: <CodeReviewCreatePage /> },
-          { path: 'm/revision-codigo/:reviewId', element: <CodeReviewDetailPage /> },
-          { path: 'm/museo-bugs', element: <MuseumPage /> },
-          { path: 'm/oportunidades', element: <OpportunitiesPage /> },
-          { path: 'm/ayuda/nueva', element: <HelpFormPage /> },
-          { path: 'm/ayuda/contactos', element: <HelpContactsPage /> },
-          { path: 'm/ayuda/:postId', element: <HelpPostPage /> },
-          { path: 'm/ayuda/:postId/editar', element: <HelpFormPage /> },
-          { path: 'm/:moduleId', element: <ModulePage /> },
-          { path: 'ajustes', element: <SettingsPage /> },
-          { path: 'instalar', element: <InstallPage /> },
+          { path: 'm/tareas', lazy: screen(pages.works, (m) => m.AssignmentsPage) },
+          { path: 'm/tareas/nueva', lazy: screen(pages.works, (m) => m.AssignmentFormPage) },
+          { path: 'm/tareas/:assignmentId', lazy: screen(pages.works, (m) => m.AssignmentPage) },
+          { path: 'm/tareas/:assignmentId/editar', lazy: screen(pages.works, (m) => m.AssignmentFormPage) },
+          { path: 'm/tareas/:assignmentId/subir', lazy: screen(pages.works, (m) => m.SubmitWorkPage) },
+          { path: 'm/perfiles', lazy: screen(pages.profiles, (m) => m.ProfilesPage) },
+          { path: 'm/retirados', lazy: screen(pages.retiredContent, (m) => m.RetiredContentPage) },
+          { path: 'm/avisos', lazy: screen(pages.notifications, (m) => m.NotificationsPage) },
+          { path: 'perfil/:memberId', lazy: screen(pages.profiles, (m) => m.ProfilePage) },
+          { path: 'm/cumpleanos', lazy: screen(pages.birthdays, (m) => m.BirthdaysPage) },
+          { path: 'm/actividades', lazy: screen(pages.activities, (m) => m.ActivitiesPage) },
+          { path: 'm/actividades/nueva', lazy: screen(pages.activities, (m) => m.ActivityFormPage) },
+          { path: 'm/actividades/:activityId', lazy: screen(pages.activities, (m) => m.ActivityPage) },
+          { path: 'm/actividades/:activityId/editar', lazy: screen(pages.activities, (m) => m.ActivityFormPage) },
+          { path: 'm/notas', lazy: screen(pages.notes, (m) => m.NotesPage) },
+          { path: 'm/notas/nueva', lazy: screen(pages.notes, (m) => m.NoteFormPage) },
+          { path: 'm/notas/:noteId', lazy: screen(pages.notes, (m) => m.NotePage) },
+          { path: 'm/notas/:noteId/editar', lazy: screen(pages.notes, (m) => m.NoteFormPage) },
+          { path: 'm/preguntas', lazy: screen(pages.questions, (m) => m.QuestionsPage) },
+          { path: 'm/preguntas/nueva', lazy: screen(pages.questions, (m) => m.AskQuestionPage) },
+          { path: 'm/preguntas/:questionId', lazy: screen(pages.questions, (m) => m.QuestionPage) },
+          { path: 'm/guias', lazy: screen(pages.guides, (m) => m.GuidesPage) },
+          { path: 'm/guias/nueva', lazy: screen(pages.guides, (m) => m.GuideFormPage) },
+          { path: 'm/guias/compendio', lazy: screen(pages.guides, (m) => m.GuideCompendiumPage) },
+          { path: 'm/guias/:guideId', lazy: screen(pages.guides, (m) => m.GuidePage) },
+          { path: 'm/guias/:guideId/editar', lazy: screen(pages.guides, (m) => m.GuideFormPage) },
+          { path: 'm/aprende-ensenando', lazy: screen(pages.teaching, (m) => m.TeachingPage) },
+          { path: 'm/aprende-ensenando/nueva', lazy: screen(pages.teaching, (m) => m.TeachingFormPage) },
+          { path: 'm/aprende-ensenando/:practiceId', lazy: screen(pages.teaching, (m) => m.TeachingPracticePage) },
+          { path: 'm/salas', lazy: screen(pages.rooms, (m) => m.RoomsPage) },
+          { path: 'm/salas/nueva', lazy: screen(pages.rooms, (m) => m.RoomFormPage) },
+          { path: 'm/salas/:roomId', lazy: screen(pages.rooms, (m) => m.RoomPage) },
+          { path: 'm/salas/:roomId/editar', lazy: screen(pages.rooms, (m) => m.RoomFormPage) },
+          { path: 'm/agente', lazy: screen(pages.agent, (m) => m.AgentPage) },
+          { path: 'm/senales', lazy: screen(pages.signals, (m) => m.SignalsPage) },
+          { path: 'm/repaso', lazy: screen(pages.spaced, (m) => m.SpacedPage) },
+          { path: 'm/repaso/nueva', lazy: screen(pages.spaced, (m) => m.SpacedCollectionFormPage) },
+          { path: 'm/repaso/colecciones/:collectionId', lazy: screen(pages.spaced, (m) => m.SpacedCollectionPage) },
+          { path: 'm/repaso/colecciones/:collectionId/editar', lazy: screen(pages.spaced, (m) => m.SpacedCollectionFormPage) },
+          { path: 'm/repaso/tarjetas/nueva', lazy: screen(pages.spaced, (m) => m.SpacedCardFormPage) },
+          { path: 'm/repaso/tarjetas/:cardId/editar', lazy: screen(pages.spaced, (m) => m.SpacedCardFormPage) },
+          { path: 'm/repaso/sesion', lazy: screen(pages.spaced, (m) => m.SpacedSessionPage) },
+          { path: 'm/exposiciones', lazy: screen(pages.presentations, (m) => m.PresentationsPage) },
+          { path: 'm/exposiciones/nueva', lazy: screen(pages.presentations, (m) => m.PresentationFormPage) },
+          { path: 'm/exposiciones/:practiceId', lazy: screen(pages.presentations, (m) => m.PresentationPracticePage) },
+          { path: 'm/exposiciones/:practiceId/editar', lazy: screen(pages.presentations, (m) => m.PresentationFormPage) },
+          { path: 'm/exposiciones/:practiceId/intentos/:attemptId', lazy: screen(pages.presentations, (m) => m.PresentationAttemptPage) },
+          { path: 'm/examenes', lazy: screen(pages.exams, (m) => m.ExamsPage) },
+          { path: 'm/examenes/nuevo', lazy: screen(pages.exams, (m) => m.ExamCreatePage) },
+          { path: 'm/examenes/intentos/:attemptId', lazy: screen(pages.examDetail, (m) => m.ExamAttemptPage) },
+          { path: 'm/examenes/:examId/regenerar', lazy: screen(pages.exams, (m) => m.ExamCreatePage) },
+          { path: 'm/examenes/:examId', lazy: screen(pages.examDetail, (m) => m.ExamPage) },
+          { path: 'm/leaderboard', lazy: screen(pages.leaderboard, (m) => m.LeaderboardPage) },
+          { path: 'm/leaderboard/:memberId', lazy: screen(pages.leaderboard, (m) => m.ContributorPage) },
+          { path: 'm/votaciones', lazy: screen(pages.polls, (m) => m.PollsPage) },
+          { path: 'm/votaciones/nueva', lazy: screen(pages.polls, (m) => m.PollFormPage) },
+          { path: 'm/votaciones/:pollId', lazy: screen(pages.polls, (m) => m.PollPage) },
+          { path: 'm/votaciones/:pollId/editar', lazy: screen(pages.polls, (m) => m.PollFormPage) },
+          { path: 'm/ayuda', lazy: screen(pages.help, (m) => m.HelpPage) },
+          { path: 'm/retos', lazy: screen(pages.practice, (m) => m.ChallengesPage) },
+          { path: 'm/retos/nuevo', lazy: screen(pages.practice, (m) => m.ChallengeCreatePage) },
+          { path: 'm/retos/:challengeId', lazy: screen(pages.practice, (m) => m.ChallengeDetailPage) },
+          { path: 'm/revision-codigo', lazy: screen(pages.practice, (m) => m.CodeReviewsPage) },
+          { path: 'm/revision-codigo/nueva', lazy: screen(pages.practice, (m) => m.CodeReviewCreatePage) },
+          { path: 'm/revision-codigo/:reviewId', lazy: screen(pages.practice, (m) => m.CodeReviewDetailPage) },
+          { path: 'm/museo-bugs', lazy: screen(pages.museum, (m) => m.MuseumPage) },
+          { path: 'm/oportunidades', lazy: screen(pages.opportunities, (m) => m.OpportunitiesPage) },
+          { path: 'm/ayuda/nueva', lazy: screen(pages.help, (m) => m.HelpFormPage) },
+          { path: 'm/ayuda/contactos', lazy: screen(pages.help, (m) => m.HelpContactsPage) },
+          { path: 'm/ayuda/:postId', lazy: screen(pages.help, (m) => m.HelpPostPage) },
+          { path: 'm/ayuda/:postId/editar', lazy: screen(pages.help, (m) => m.HelpFormPage) },
+          { path: 'm/:moduleId', lazy: screen(pages.module, (m) => m.ModulePage) },
+          { path: 'ajustes', lazy: screen(pages.settings, (m) => m.SettingsPage) },
+          { path: 'instalar', lazy: screen(pages.install, (m) => m.InstallPage) },
         ],
       },
     ],

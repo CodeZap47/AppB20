@@ -31,23 +31,34 @@ async function change(control: Field, value: string) {
     Object.getOwnPropertyDescriptor(prototype, 'value')!.set!.call(control, value);
     control.dispatchEvent(new Event(control instanceof HTMLSelectElement ? 'change' : 'input', { bubbles: true }));
   });
+  await settle();
+}
+/** Each screen is downloaded when its route opens: wait inside act until loading finishes. */
+async function settle() {
+  for (let attempt = 0; container.querySelector('[data-route-loading]'); attempt++) {
+    if (attempt === 500) throw new Error('La pantalla no terminó de cargar');
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 10)); });
+  }
 }
 async function button(label: string, within: ParentNode = container) {
   const target = [...within.querySelectorAll('button')].find((item) => item.textContent?.trim() === label);
   if (!target) throw new Error(`Falta botón ${label}`);
   expect(target.disabled, label).toBe(false);
   await act(async () => target.click());
+  await settle();
 }
 async function link(label: string, within: ParentNode = container) {
   const target = [...within.querySelectorAll('a')].find((item) => (item.getAttribute('aria-label') ?? item.textContent)?.trim() === label);
   if (!target) throw new Error(`Falta enlace ${label}`);
   await act(async () => target.click());
+  await settle();
 }
 async function navigate(path: string) {
   await act(async () => {
     window.history.replaceState({}, '', `/#${path}`);
     window.dispatchEvent(new PopStateEvent('popstate'));
   });
+  await settle();
 }
 function healthy() {
   expect(container.textContent).not.toMatch(/Esta pantalla tuvo un problema|Unexpected Application Error|Pantalla pendiente de implementar/);

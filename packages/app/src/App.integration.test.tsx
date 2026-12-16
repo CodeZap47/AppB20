@@ -39,6 +39,15 @@ async function change(element: Field, value: string) {
     Object.getOwnPropertyDescriptor(prototype, 'value')!.set!.call(element, value);
     element.dispatchEvent(new Event(element instanceof HTMLSelectElement ? 'change' : 'input', { bubbles: true }));
   });
+  await settle();
+}
+
+/** Each screen is downloaded when its route opens: wait inside act until loading finishes. */
+async function settle() {
+  for (let attempt = 0; container.querySelector('[data-route-loading]'); attempt++) {
+    if (attempt === 500) throw new Error('La pantalla no terminó de cargar');
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 10)); });
+  }
 }
 
 async function clickButton(label: string, within: ParentNode = container) {
@@ -50,12 +59,14 @@ async function clickButton(label: string, within: ParentNode = container) {
   if (!target) throw new Error(`Falta el botón ${label}`);
   expect(target.disabled, label).toBe(false);
   await act(async () => target.click());
+  await settle();
 }
 
 async function clickLink(label: string, within: ParentNode = container) {
   const target = [...within.querySelectorAll('a')].find((node) => (node.getAttribute('aria-label') ?? node.textContent)?.trim() === label);
   if (!target) throw new Error(`Falta el enlace ${label}`);
   await act(async () => target.click());
+  await settle();
 }
 
 async function navigate(path: string) {
@@ -64,6 +75,7 @@ async function navigate(path: string) {
     window.history.replaceState({}, '', `/#${path}`);
     window.dispatchEvent(new PopStateEvent('popstate'));
   });
+  await settle();
 }
 
 function expectHealthyPage() {
@@ -228,6 +240,7 @@ describe('integración real de Aprende enseñando en la aplicación', () => {
       const target = await moduleLink(module.id);
       expect(target.getAttribute('aria-label') ?? target.textContent).toContain(module.id === 'inicio' ? 'Inicio' : module.title);
       await act(async () => target.click());
+      await settle();
       expect(window.location.hash).toBe(`#/m/${module.id}`);
       expectHealthyPage();
       expect(container.querySelector('.demo-banner')?.textContent).toContain('Este contenido no se comparte con tu grupo real');
@@ -246,6 +259,7 @@ describe('integración real de Aprende enseñando en la aplicación', () => {
     expect(unread()).toBeGreaterThan(0);
     expect(noticesLink().getAttribute('aria-label')).toBe(`Avisos (${unread()})`);
     await act(async () => noticesLink().click());
+    await settle();
     expect(window.location.hash).toBe('#/m/avisos');
     expect(container.querySelector('main h1')?.textContent).toBe('Mis avisos');
     expect(noticesLink().getAttribute('aria-current')).toBe('page');
