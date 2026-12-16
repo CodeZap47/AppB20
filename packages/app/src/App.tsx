@@ -51,7 +51,7 @@ import { config } from './config';
 import { PlatformContext, usePlatform } from './components/PlatformContext';
 import { browserAppPresenceEnvironment } from './data/appPresenceStore';
 import { DataProvider } from './data/DataContext';
-import { createDemoState, DemoDataSource } from './data/demo';
+import type { DemoDataSource } from './data/demo';
 import type { Platform } from './platform';
 import { ThemeProvider } from './design/Theme';
 import { AssignmentCalendarPage, SubjectsPage } from './pages/AcademicHubPages';
@@ -260,10 +260,16 @@ function DemoApp({ subject }: { subject: string }) {
   const [owned, setOwned] = useState<{ subject: string; data: DemoDataSource } | null>(null);
   useEffect(() => {
     // StrictMode ejecuta setup/cleanup/setup: cada setup debe poseer una fuente nueva.
-    const data = new DemoDataSource(createDemoState(), 'demo-1', undefined, browserAppPresenceEnvironment(platform === 'android'), { visualPersistenceKey: 'b20-visual-lab-demo-v1' });
-    setOwned({ subject, data });
-    return () => data.dispose();
-  }, [subject, createDemoState, platform]);
+    // Los fixtures se cargan aparte para que no formen parte del bundle de producción.
+    let active = true;
+    let data: DemoDataSource | undefined;
+    void import('./data/demo').then(({ createDemoState, DemoDataSource }) => {
+      if (!active) return;
+      data = new DemoDataSource(createDemoState(), 'demo-1', undefined, browserAppPresenceEnvironment(platform === 'android'), { visualPersistenceKey: 'b20-visual-lab-demo-v1' });
+      setOwned({ subject, data });
+    });
+    return () => { active = false; data?.dispose(); };
+  }, [subject, platform]);
   if (!owned || owned.subject !== subject) {
     return <AuthFrame title="Todo listo para explorar" busy>
       <p className="auth-loading" role="status"><span className="auth-spinner" aria-hidden="true" />Preparando datos de prueba…</p>

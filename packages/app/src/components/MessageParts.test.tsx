@@ -80,7 +80,8 @@ describe('menú de mensaje de Untitled UI', () => {
   it('abre el selector completo desde Más reacciones', async () => {
     await click(trigger());
     await click(item('Más reacciones'));
-    expect(document.querySelector('[role="dialog"]')?.getAttribute('aria-label')).toBe('Todas las reacciones');
+    // El selector y su catálogo se cargan bajo demanda, fuera del bundle inicial.
+    await vi.waitFor(() => expect(document.querySelector('[role="dialog"]')?.getAttribute('aria-label')).toBe('Todas las reacciones'));
     expect(document.querySelector('[aria-label="Buscar emoji"]')).not.toBeNull();
   });
 });

@@ -1,5 +1,5 @@
 import { useDataSource, useSnapshot } from '../data/DataContext';
-import { DemoDataSource } from '../data/demo';
+import { isDemoSource } from '../data/demoSource';
 import { useSession } from '../auth/AuthContext';
 
 /** Aviso visible mientras la app usa datos de prueba, o cuando se perdió la conexión. */
@@ -14,7 +14,7 @@ export function DemoBanner() {
       </div>
     );
   }
-  if (!(source instanceof DemoDataSource)) return null;
+  if (!isDemoSource(source)) return null;
 
   return (
     <div className="demo-banner" role="status">

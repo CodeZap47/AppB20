@@ -7,7 +7,7 @@ import { MembershipSettings } from '../components/MembershipSettings';
 import { NotificationSettings } from '../components/NotificationSettings';
 import { useSession, useSessionStore } from '../auth/AuthContext';
 import { useDataSource, useSnapshot } from '../data/DataContext';
-import { DemoDataSource } from '../data/demo';
+import { isDemoSource } from '../data/demoSource';
 import { replayWelcomeTour } from '../components/WelcomeTour';
 import { PasskeySettings } from '../auth/SupabaseSignInForm';
 import { ProfileCustomizationHint } from '../components/ProfileCustomizationHint';
@@ -168,7 +168,7 @@ function AccountSettings({ admin }: { admin: boolean }) {
   const session = useSession();
   const sessionStore = useSessionStore();
   const { me, members } = useSnapshot();
-  const simulated = useDataSource() instanceof DemoDataSource;
+  const simulated = isDemoSource(useDataSource());
   const admins = members
     .filter((m) => m.status === 'active' && m.isCreator)
     .sort((a, b) => a.displayName.localeCompare(b.displayName));

@@ -289,6 +289,7 @@ function toBase64(bytes: Uint8Array): string {
 
 export class DemoDataSource implements DataSource {
   readonly label = 'Datos de prueba';
+  readonly simulated = true;
   readonly liveDrafts: DemoLiveDraftStore;
   readonly messageReceipts: DemoMessageReceiptStore;
   readonly appPresence: DemoAppPresenceStore;

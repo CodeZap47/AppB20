@@ -8,7 +8,7 @@ import { DemoBanner } from './DemoBanner';
 import { Avatar } from './Avatar';
 import { buildNavigation, resolveActiveUrl } from './navigation';
 import { useDataSource, useSnapshot } from '../data/DataContext';
-import { DemoDataSource } from '../data/demo';
+import { isDemoSource } from '../data/demoSource';
 import { WelcomeTour } from './WelcomeTour';
 
 const NAVIGATION = buildNavigation();
@@ -21,7 +21,7 @@ export function Layout() {
   const footerItems = NAVIGATION.footerItems.map((item) => item.href === '/m/avisos' && unread
     ? { ...item, label: `Avisos (${unread})` }
     : item);
-  const simulated = useDataSource() instanceof DemoDataSource;
+  const simulated = isDemoSource(useDataSource());
   const compact = platform === 'extension-panel';
   // Una ruta con `handle: { fill: true }` (el chat) usa todo el alto en vez de alargar la página.
   const fill = useMatches().some((m) => (m.handle as { fill?: boolean } | undefined)?.fill);

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { lazy, Suspense, useRef, useState } from 'react';
 import { Button as AriaButton, Dialog, Modal, ModalOverlay } from 'react-aria-components';
 import { Dropdown } from '@b20-ui/components/base/dropdown/dropdown';
 import { Tooltip } from '@b20-ui/components/base/tooltip/tooltip';
@@ -12,8 +12,12 @@ import { ChatPostCard } from './ChatPostCard';
 import { Icon, type IconName } from './Icon';
 import { StickerImage } from './StickerImage';
 import { ChatButton } from './messaging/Messaging';
-import { EmojiPicker } from './EmojiPicker';
 export { StickerImage } from './StickerImage';
+
+// El catálogo completo de emojis pesa unos 800 kB: se descarga al abrir el menú de un
+// mensaje, antes de pedir «Más reacciones», y no forma parte de la carga inicial.
+const loadEmojiPicker = () => import('./EmojiPicker');
+const EmojiPicker = lazy(() => loadEmojiPicker().then((module) => ({ default: module.EmojiPicker })));
 
 const REF_ICON: Record<LinkKind, IconName> = {
   tarea: 'folder',
@@ -123,7 +127,7 @@ export function MessageMenu({
 
   return (
     <div className={mine ? 'msg-menu msg-menu--mine' : 'msg-menu'}>
-      <Dropdown.Root>
+      <Dropdown.Root onOpenChange={(open) => { if (open && onReact) void loadEmojiPicker().catch(() => undefined); }}>
         <Tooltip title="Opciones del mensaje">
           <AriaButton ref={buttonRef} type="button" className="msg-menu__button messaging-menu-trigger" aria-label="Opciones del mensaje">
             <Icon name="more" size={18} />
@@ -164,7 +168,9 @@ export function MessageMenu({
           </Dropdown.Menu>
         </Dropdown.Popover>
       </Dropdown.Root>
-      {pickingEmoji && onReact && <EmojiPicker open onSelect={onReact} onClose={() => { setPickingEmoji(false); requestAnimationFrame(() => buttonRef.current?.focus()); }} />}
+      {pickingEmoji && onReact && <Suspense fallback={<p className="sr-only" role="status">Cargando reacciones…</p>}>
+        <EmojiPicker open onSelect={onReact} onClose={() => { setPickingEmoji(false); requestAnimationFrame(() => buttonRef.current?.focus()); }} />
+      </Suspense>}
       <ModalOverlay isOpen={Boolean(confirming)} isDismissable onOpenChange={(open) => { if (!open) closeConfirmation(); }} className="b20-messaging messaging-confirm-overlay">
         <Modal className="messaging-confirm">
           <Dialog aria-label={confirming?.label ?? 'Confirmar acción'} className="messaging-confirm__dialog">
