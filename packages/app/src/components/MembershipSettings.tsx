@@ -4,7 +4,7 @@ import { useDataSource, useSnapshot } from '../data/DataContext';
 import { formatMediumDate } from '../lib/format';
 import { Avatar } from './Avatar';
 import { useAction } from './useAction';
-import { DemoDataSource } from '../data/demo';
+import { isDemoSource } from '../data/demoSource';
 import type { Invitation } from '../data/types';
 import { MembershipManagement } from './MembershipManagement';
 import { Icon } from './Icon';
@@ -86,7 +86,7 @@ function AdminSummary() {
 
 function InvitationsSection() {
   const source = useDataSource();
-  const simulated = source instanceof DemoDataSource;
+  const simulated = isDemoSource(source);
   const { invitations } = useSnapshot();
   const { error, pending, run } = useAction();
   const [email, setEmail] = useState('');
@@ -231,7 +231,7 @@ function canResend(invitation: Invitation): boolean {
 
 function MembersSection() {
   const source = useDataSource();
-  const simulated = source instanceof DemoDataSource;
+  const simulated = isDemoSource(source);
   const { me, members } = useSnapshot();
   const { error, run } = useAction();
   const [query, setQuery] = useState('');

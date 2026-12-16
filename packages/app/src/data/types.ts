@@ -1116,6 +1116,8 @@ export interface DataSource extends Actions {
   readonly liveDrafts: import('./liveDraftTypes').LiveDraftSource;
   /** Nombre visible de la fuente, por ejemplo «Datos de prueba». */
   readonly label: string;
+  /** Solo la fuente de datos de prueba la declara; ver `isDemoSource`. */
+  readonly simulated?: true;
   getSnapshot(): Snapshot;
   subscribe(listener: () => void): () => void;
 }

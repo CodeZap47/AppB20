@@ -5,7 +5,7 @@ import { AI_DEFAULT_GENERATION_CONFIG, AI_LIMITS, examTopicDistribution, parseTo
   type AiQuestion, type AiGenerationConfig, type AiGenerationRequest, type AiPreparation, type AiSourceRef, type ExamAttemptSummary,
   type ExamDetail, type ExamGenerationSummary, type ExamSummary } from '@b20/core';
 import { useDataSource, useSnapshot } from '../data/DataContext';
-import { DemoDataSource } from '../data/demo';
+import { isDemoSource } from '../data/demoSource';
 import { aiCandidateKey, aiSourceCandidates } from '../lib/aiSources';
 import { AiSourceSelector } from '../components/AiSourceSelector';
 import { AiSourcePreview } from '../components/AiSourcePreview';
@@ -66,7 +66,7 @@ function SavedRegeneration({ target, questionIds, onSaved }: { target: ExamDetai
 
 export function ExamCreatePage() { const data = useSnapshot(); const { examId } = useParams(); return <ExamCreation key={`${data.me?.id}:${examId ?? 'nuevo'}`} />; }
 function ExamCreation() {
-  const source = useDataSource(); const data = useSnapshot(); const navigate = useNavigate(); const { examId } = useParams(); const [params] = useSearchParams(); const simulated = source instanceof DemoDataSource;
+  const source = useDataSource(); const data = useSnapshot(); const navigate = useNavigate(); const { examId } = useParams(); const [params] = useSearchParams(); const simulated = isDemoSource(source);
   const chosen = useMemo(() => { const kind = params.get('fuente'); const ref = params.get('ref'); return data.subjects.flatMap((subject) => aiSourceCandidates(data, subject.id)).find((candidate) => candidate.kind === kind && candidate.refId === ref); }, []);
   const [subjectId, setSubjectId] = useState(chosen?.subjectId ?? ''); const [termId, setTermId] = useState(chosen?.termId ?? ''); const [title, setTitle] = useState('Mi autoevaluación');
   const [topicsText, setTopicsText] = useState(chosen?.topics.join('\n') ?? ''); const [selected, setSelected] = useState<AiSourceRef[]>([]);

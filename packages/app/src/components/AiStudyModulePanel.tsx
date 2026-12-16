@@ -5,7 +5,7 @@ import { useSession } from '../auth/AuthContext';
 import { config } from '../config';
 import { AiClient, AiClientError } from '../data/aiClient';
 import { useDataSource, useSnapshot } from '../data/DataContext';
-import { DemoDataSource } from '../data/demo';
+import { isDemoSource } from '../data/demoSource';
 import type { SpacedCollection, TeachingPractice } from '../data/types';
 import { aiCandidateKey, aiSourceCandidates } from '../lib/aiSources';
 import { AiSourcePreview } from './AiSourcePreview';
@@ -16,7 +16,7 @@ type Target = { practice: TeachingPractice; collection?: never } | { collection:
 export function AiStudyModulePanel(props: Target) {
   const session = useSession();
   const data = useSnapshot();
-  const simulated = useDataSource() instanceof DemoDataSource;
+  const simulated = isDemoSource(useDataSource());
   const token = session?.status === 'signedIn' ? session.token : undefined;
   if (data.me?.status !== 'active' || (props.practice && props.practice.ownerId !== data.me.id)) return null;
   return <AiStudyModuleAccount key={`${data.me.id}:${token ?? 'demo'}:${props.practice?.id ?? props.collection?.id}`} {...props} token={token} simulated={simulated} />;

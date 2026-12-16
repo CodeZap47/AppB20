@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 import { GUIDE_SECTIONS, parseTopics, type GuideAiDraft, type GuideAiDraftSummary,
   type GuideAiPreparation, type GuideAiResult, type GuideAiSourceRef, type GuideExamMaterial } from '@b20/core';
 import { useDataSource, useSnapshot } from '../data/DataContext';
-import { DemoDataSource } from '../data/demo';
+import { isDemoSource } from '../data/demoSource';
 import type { GuideAiActions } from '../data/guideAiTypes';
 import { AiClientError } from '../data/aiClient';
 import { guideAiCandidateKey, guideAiCandidates, GUIDE_AI_SOURCE_LABELS, type GuideAiCandidate } from '../lib/guideAiSources';
@@ -29,7 +29,7 @@ export function GuideAiPanel() {
   return <GuideAiAccountPanel key={data.me?.id ?? 'sin-miembro'} />;
 }
 function GuideAiAccountPanel() {
-  const source = useDataSource(); const data = useSnapshot(); const simulated = source instanceof DemoDataSource;
+  const source = useDataSource(); const data = useSnapshot(); const simulated = isDemoSource(source);
   const [status, setStatus] = useState<Awaited<ReturnType<GuideAiActions['getGuideAiStatus']>>>();
   const [summaries, setSummaries] = useState<GuideAiDraftSummary[]>([]);
   const [draft, setDraft] = useState<GuideAiDraft>();

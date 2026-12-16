@@ -4,7 +4,7 @@ import { useSession } from '../auth/AuthContext';
 import { config } from '../config';
 import { AiClient } from '../data/aiClient';
 import { useDataSource, useSnapshot } from '../data/DataContext';
-import { DemoDataSource } from '../data/demo';
+import { isDemoSource } from '../data/demoSource';
 import { AiPreparationPanel } from './AiPreparationPanel';
 import { PasswordField } from './PasswordField';
 import './ai.css';
@@ -16,7 +16,7 @@ const demoStatus = (): UiAiStatus => ({ actor: 'simulado', enabled: false, confi
 export function ByokSettings() {
   const session = useSession();
   const data = useSnapshot();
-  const simulated = useDataSource() instanceof DemoDataSource;
+  const simulated = isDemoSource(useDataSource());
   const token = session?.status === 'signedIn' ? session.token : undefined;
   const account = `${data.me?.id ?? 'sin-miembro'}:${session?.status === 'signedIn' ? session.profile.subject : 'sin-sesion'}`;
   return <ByokAccountSettings key={account} token={token} simulated={simulated} active={data.me?.status === 'active'} />;

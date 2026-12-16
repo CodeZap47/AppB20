@@ -22,6 +22,33 @@ documentan el código publicado y la conservación de datos.
 | Extensión | Manifest V3, `sidePanel`, todo empaquetado | Panel lateral y vista completa (`app.html`). |
 | Android | Capacitor 8 | Proyecto que comparte la bandeja de avisos. Firma, distribución y comprobación en dispositivos siguen pendientes; el push nativo con la app cerrada no está implementado bajo la restricción de proveedores. |
 
+### Carga de la interfaz por partes
+
+La carga inicial solo incluye el armazón, la autenticación y la conexión de datos. Lo demás se
+descarga al usarse:
+
+- **Pantallas por ruta.** Cada archivo de `packages/app/src/pages/` es un chunk aparte que el
+  router carga con `lazy` (`App.tsx`). Al crearse, el router empieza a descargar la ruta inicial
+  en paralelo con la sesión y la conexión. Al navegar, la pantalla anterior sigue visible y
+  `Layout` muestra `RouteProgress` con `aria-busy`; en la primera carga se usa
+  `hydrateFallbackElement`. Una ruta nueva debe usar `lazy: screen(...)`, no un import estático.
+- **Selector de emojis.** El catálogo completo, unos 800 kB, se descarga al abrir el menú de un
+  mensaje (`MessageParts.tsx`).
+- **Datos de prueba.** Solo el modo `demo` importa sus fixtures. Para saber si la fuente es la
+  demo se usa `isDemoSource`, no `instanceof DemoDataSource`, que volvería a incluirlos.
+- **Precarga sin conexión.** El service worker precarga todos los chunks con el límite
+  predeterminado de 2 MiB por archivo: si uno lo supera, el build falla.
+
+Las pruebas que montan la app completa esperan a que termine cada carga (`settle()` en
+`App.integration.test.tsx` y `Rooms.integration.test.tsx`).
+
+Medición sobre la build de Pages del 16 de diciembre de 2026, antes y después de estos cambios:
+
+| Carga inicial | Antes | Después |
+| --- | --- | --- |
+| JavaScript | 4,110 kB (brotli: 749 kB) | 1,507 kB (brotli: 361 kB) |
+| CSS (gzip) | 77 kB | 40 kB |
+
 ## Modelo de datos inicial (`packages/spacetime-module`)
 
 Tablas privadas: `app_config`, `auth_config`, `invitation`, `member`, `subject`, `term`, `work`,

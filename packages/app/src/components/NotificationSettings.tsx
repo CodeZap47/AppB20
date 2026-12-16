@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 import { DEFAULT_NOTIFICATION_PREFERENCES, NOTIFICATION_KINDS, NOTIFICATION_TITLES } from '@b20/core';
 import type { NotificationPreferencesInput } from '../data/notificationTypes';
 import { useDataSource, useSnapshot } from '../data/DataContext';
-import { DemoDataSource } from '../data/demo';
+import { isDemoSource } from '../data/demoSource';
 import { usePlatform } from './PlatformContext';
 import { webPushSupport } from '../lib/notifications';
 import { currentBrowserPushInstallationId, disableBrowserPush, enableBrowserPush } from '../lib/browserPush';
@@ -30,7 +30,7 @@ const DEVICE_HELP: Record<BrowserPushStatusKind, string> = {
 };
 export function NotificationSettings() {
   const data = useSnapshot(); const source = useDataSource(); const platform = usePlatform();
-  const simulated = source instanceof DemoDataSource;
+  const simulated = isDemoSource(source);
   const { status: deviceStatus, refresh: refreshDeviceStatus } = useBrowserPushStatus(platform === 'web' && !simulated);
   const saved = (): NotificationPreferencesInput => ({ ...DEFAULT_NOTIFICATION_PREFERENCES, ...data.notificationPreferences, expectedVersion: data.notificationPreferences?.version ?? 0 });
   const [form, setForm] = useState(saved);

@@ -68,9 +68,9 @@ export default defineConfig(({ mode }) => {
         strategies: 'injectManifest',
         srcDir: 'src',
         filename: 'sw.ts',
-        // El bundle principal ya supera los 2 MiB predeterminados; sin esto el build falla
-        // y la app dejaría de funcionar sin conexión. Dividir el bundle permitiría bajarlo.
-        injectManifest: { maximumFileSizeToCacheInBytes: 4 * 1024 * 1024, globPatterns: ['**/*.{js,css,html,wasm}'] },
+        // Límite predeterminado de 2 MiB por archivo: las pantallas se cargan por ruta y ningún
+        // chunk lo alcanza. Si uno lo supera, el build falla en lugar de dejarlo sin conexión.
+        injectManifest: { globPatterns: ['**/*.{js,css,html,wasm}'] },
         includeAssets: ['icons/icon.svg'],
         manifest: {
           name: 'App B20',
